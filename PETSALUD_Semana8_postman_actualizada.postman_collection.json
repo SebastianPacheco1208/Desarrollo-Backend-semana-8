@@ -1,0 +1,363 @@
+{
+  "info": {
+    "_postman_id": "6f2f2b36-7d3d-4cb2-8b0d-000000000008",
+    "name": "PETSALUD - Semana 8 (backend real)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Pruebas para endpoints del backendpetsalud. Configura baseUrl, username y password."
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "mascotaId",
+      "value": "1"
+    },
+    {
+      "key": "veterinarioId",
+      "value": "1"
+    },
+    {
+      "key": "fechaHora",
+      "value": "2026-12-20T10:00:00"
+    },
+    {
+      "key": "motivo",
+      "value": "Control general"
+    }
+  ],
+  "item": [
+    {
+      "name": "Citas",
+      "item": [
+        {
+          "name": "Listar todas las citas - GET /api/citas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Agendar cita - POST /api/citas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/citas?mascotaId={{mascotaId}}&veterinarioId={{veterinarioId}}&fechaHora={{fechaHora}}&motivo={{motivo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "citas"
+              ],
+              "query": [
+                {
+                  "key": "mascotaId",
+                  "value": "{{mascotaId}}"
+                },
+                {
+                  "key": "veterinarioId",
+                  "value": "{{veterinarioId}}"
+                },
+                {
+                  "key": "fechaHora",
+                  "value": "{{fechaHora}}"
+                },
+                {
+                  "key": "motivo",
+                  "value": "{{motivo}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 - cita creada', function () { pm.response.to.have.status(201); });",
+                  "pm.test('La respuesta incluye HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); });",
+                  "pm.test('La cita enlaza con su mascota', function () { pm.expect(pm.response.json()._links).to.have.property('mascota'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener cita por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/citas/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('El detalle incluye enlace self', function () { pm.expect(pm.response.json()._links).to.have.property('self'); });",
+                  "if (pm.request.url.toString().includes('/api/citas/')) { pm.test('La cita incluye enlaces relacionados', function () { pm.expect(pm.response.json()._links).to.have.property('mascota'); pm.expect(pm.response.json()._links).to.have.property('expedientes'); }); }",
+                  "if (pm.request.url.toString().includes('/api/expedientes/')) { pm.test('El expediente enlaza con la mascota', function () { pm.expect(pm.response.json()._links).to.have.property('mascota'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Expedientes",
+      "item": [
+        {
+          "name": "Listar todos los expedientes - GET /api/expedientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expedientes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener expediente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/expedientes/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('El detalle incluye enlace self', function () { pm.expect(pm.response.json()._links).to.have.property('self'); });",
+                  "if (pm.request.url.toString().includes('/api/citas/')) { pm.test('La cita incluye enlaces relacionados', function () { pm.expect(pm.response.json()._links).to.have.property('mascota'); pm.expect(pm.response.json()._links).to.have.property('expedientes'); }); }",
+                  "if (pm.request.url.toString().includes('/api/expedientes/')) { pm.test('El expediente enlaza con la mascota', function () { pm.expect(pm.response.json()._links).to.have.property('mascota'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mascotas",
+      "item": [
+        {
+          "name": "Mascotas por propietario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/mascotas/propietario/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/productos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ventas",
+      "item": [
+        {
+          "name": "Listar todas las ventas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/ventas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recompensas",
+      "item": [
+        {
+          "name": "Recompensas por usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recompensas/usuario/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notificaciones",
+      "item": [
+        {
+          "name": "Notificaciones por usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/notificaciones/usuario/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/usuarios"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.request.url.toString();",
+                  "const isCollection = /\\/api\\/(citas|expedientes|productos|ventas|usuarios)$/.test(url) || /\\/api\\/(mascotas\\/propietario|recompensas\\/usuario|notificaciones\\/usuario)\\//.test(url);",
+                  "if (isCollection) { pm.test('La colección incluye enlaces HATEOAS', function () { pm.expect(pm.response.json()).to.have.property('_links'); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
